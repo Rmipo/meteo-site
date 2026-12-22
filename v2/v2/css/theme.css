@@ -1,106 +1,77 @@
-/* ============================================================
-   THEME — mêmes couleurs, polices et style de cartes que l’ancien site
-   ============================================================ */
+/* THEME — style « Apple Météo » : ciel dégradé, texte blanc, cartes en verre dépoli */
 :root {
-  --bg-deep:  #020617;
-  --bg-card:  #1e293b;
-  --bg-inner: #0f172a;
-  --border:   #1e3a5f;
-  --accent:   #38bdf8;
-  --muted:    #64748b;
-  --text:     #e2e8f0;
-  --ok:       #22c55e;
-  --warn:     #f97316;
-  --danger:   #ef4444;
-  --font:     'Rajdhani', Arial, sans-serif;
-  --mono:     'Share Tech Mono', monospace;
+  --text: #fff;
+  --text2: rgba(255,255,255,0.72);
+  --glass: rgba(255,255,255,0.16);
+  --glass-edge: rgba(255,255,255,0.22);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
 }
-
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { background: var(--bg-deep); }
-
+html { background: #1b2a55; }
 body {
-  font-family: var(--font);
-  background: linear-gradient(180deg, #020617, #0f172a);
-  color: var(--text);
-  text-align: center;
-  padding: 40px 20px 80px;
-  min-height: 100vh;
+  --sky: linear-gradient(180deg, #2f80ed, #6fb1fc 60%, #a9d1fb);
+  font-family: var(--font); color: var(--text); min-height: 100vh;
+  background: var(--sky) fixed; -webkit-font-smoothing: antialiased;
+  padding: max(20px, env(safe-area-inset-top)) 16px 64px;
 }
+/* Le ciel change selon la météo (réglé par js/cards/live-hero.js) */
+body[data-sky="clear-night"] { --sky: linear-gradient(180deg, #0b1530, #1b2a55 70%, #2b3a6b); }
+body[data-sky="cloudy"]      { --sky: linear-gradient(180deg, #5d6b7f, #8e9bad 70%, #aab6c5); }
+body[data-sky="rain"]        { --sky: linear-gradient(180deg, #3f4f69, #667892 70%, #8497b0); }
+body[data-sky="storm"]       { --sky: linear-gradient(180deg, #1f2630, #3a4556 70%, #566377); }
 
-h1 {
-  font-size: 2.5em; font-weight: 700; letter-spacing: 3px;
-  color: var(--accent);
-  text-shadow: 0 0 28px rgba(56,189,248,0.35);
-  margin-bottom: 6px;
+/* Onglets : contrôle segmenté */
+.tabs {
+  display: flex; gap: 2px; width: max-content; max-width: 100%; margin: 8px auto 0; padding: 3px;
+  border-radius: 12px; background: var(--glass); overflow-x: auto;
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
 }
-h1 small {
-  display: block; font-family: var(--mono); font-weight: 400; font-size: 0.32em;
-  color: var(--muted); letter-spacing: 2px; margin-top: 4px;
-}
-
-/* ===== ONGLETS ===== */
-.tabs { display: flex; gap: 10px; overflow-x: auto; padding: 2px; margin-top: 28px; }
-.tabs > :first-child { margin-left: auto; }
-.tabs > :last-child  { margin-right: auto; }
 .tab {
-  font-family: var(--mono); font-size: 0.8em; letter-spacing: 1px; white-space: nowrap;
-  padding: 8px 18px; border-radius: 8px; cursor: pointer;
-  border: 1px solid var(--border); background: var(--bg-inner); color: var(--muted);
-  transition: all 0.2s;
+  font: inherit; font-size: 0.9rem; font-weight: 500; color: var(--text2); background: none; border: 0;
+  padding: 7px 18px; border-radius: 9px; cursor: pointer; white-space: nowrap; transition: background .2s, color .2s;
 }
-.tab:hover { border-color: var(--accent); color: var(--accent); }
-.tab.active { border-color: var(--accent); color: var(--accent); background: rgba(56,189,248,0.1); }
-.tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tab.active { background: rgba(255,255,255,0.28); color: #fff; }
+.tab:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
-/* ===== VUES ET CARTES ===== */
 .view { display: none; }
 .view.active { display: block; }
+.grid { display: grid; gap: 14px; max-width: 860px; margin: 24px auto 0; }
 
-.grid { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; align-items: flex-start; margin-top: 36px; }
-
-.card {
-  background: var(--bg-card); padding: 30px; border-radius: 20px;
-  width: 420px; max-width: 100%; border: 1px solid var(--border);
-  position: relative; text-align: center;
+/* Cartes et tuiles en verre */
+.card, .tile {
+  background: var(--glass); border: 1px solid var(--glass-edge); border-radius: 22px;
+  backdrop-filter: blur(24px) saturate(1.4); -webkit-backdrop-filter: blur(24px) saturate(1.4);
 }
-.card.wide { width: 100%; max-width: 1300px; }
-.card::before {
-  content: ''; position: absolute; top: 0; left: 10%; right: 10%; height: 1px;
-  background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: 0.5;
-}
-.card-title { font-size: 1.1em; font-weight: 700; letter-spacing: 2px; color: var(--accent); margin-bottom: 16px; }
-.empty { font-family: var(--mono); font-size: 0.85em; color: var(--muted); line-height: 1.7; }
+.card { padding: 16px 18px; }
+.card.bare { background: none; border: 0; padding: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.card-title { font-size: 0.8rem; font-weight: 600; color: var(--text2); margin-bottom: 12px; }
+.empty { color: var(--text2); font-size: 0.95rem; line-height: 1.5; }
 
-/* ===== MESURES ===== */
-.mesures-grid {
-  display: grid; grid-template-columns: 1fr 1fr 1fr; margin-bottom: 20px;
-  border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
-}
-.mesure-col { padding: 16px 8px; border-right: 1px solid var(--border); background: var(--bg-inner); }
-.mesure-col:last-child { border-right: none; }
-.mesure-label { font-family: var(--mono); font-size: 0.62em; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
-.mesure-val   { font-family: var(--mono); font-size: 1.9em; font-weight: 700; color: var(--accent); line-height: 1; }
-.mesure-unit  { font-size: 0.75em; color: var(--muted); margin-top: 3px; }
+/* En-tête : lieu, grosse température */
+.hero { text-align: center; padding: 20px 0 6px; }
+.hero-place { font-size: 1.7rem; font-weight: 500; }
+.hero-temp { font-size: 6.5rem; font-weight: 200; line-height: 1; letter-spacing: -2px; margin: 4px 0; }
+.hero-cond { font-size: 1.2rem; font-weight: 500; }
+.hero-hl { color: var(--text2); margin-top: 4px; }
+.hero-status { margin-top: 12px; font-size: 0.8rem; color: var(--text2); }
+.hero-status.offline { color: #ffb4a8; }
+.dot-live { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #4cd964; margin-right: 6px; vertical-align: middle; animation: blink 1.6s infinite; }
+.offline .dot-live { background: #ff6b5e; }
+@keyframes blink { 50% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .dot-live { animation: none; } }
 
-/* ===== BADGE ET STATUT ===== */
-.badge {
-  display: inline-block; font-family: var(--mono); font-size: 0.72em;
-  padding: 3px 8px; border-radius: 6px; margin-top: 6px;
-  border: 1px solid var(--border); color: var(--muted);
-}
-.badge.warn   { border-color: var(--warn);   color: var(--warn); }
-.badge.danger { border-color: var(--danger); color: var(--danger); animation: blink 1s infinite; }
+/* Prévisions heure par heure */
+.hours { display: flex; gap: 20px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.hours::-webkit-scrollbar { display: none; }
+.hour { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 46px; font-size: 1rem; font-weight: 500; }
+.hour small { font-size: 0.78rem; font-weight: 400; color: var(--text2); }
 
-.status { font-family: var(--mono); font-size: 0.78em; color: var(--muted); margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
-.status.offline { color: var(--danger); }
-.dot-live { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); margin-right: 5px; animation: blink 1.4s infinite; vertical-align: middle; }
-.status.offline .dot-live { background: var(--danger); }
-@keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.2; } }
-@media (prefers-reduced-motion: reduce) { .dot-live, .badge.danger { animation: none; } }
+/* Tuiles de mesures */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+.tile { padding: 14px 16px; min-height: 140px; display: flex; flex-direction: column; }
+.tile-title { font-size: 0.78rem; font-weight: 600; color: var(--text2); }
+.tile-val { font-size: 2rem; font-weight: 500; margin-top: 8px; line-height: 1.1; }
+.tile-val small { font-size: 0.9rem; font-weight: 500; color: var(--text2); }
+.tile-sub { margin-top: auto; padding-top: 8px; font-size: 0.82rem; line-height: 1.3; color: var(--text2); }
 
-@media (max-width: 480px) {
-  body { padding: 28px 12px 60px; }
-  h1 { font-size: 1.9em; }
-  .card { padding: 22px; }
-}
+@media (max-width: 480px) { .hero-temp { font-size: 5.5rem; } }

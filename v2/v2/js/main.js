@@ -4,6 +4,7 @@
    ============================================================ */
 import { CONFIG } from "./config.js";
 import { fetchMesures } from "./lib/api.js";
+import { fetchForecast } from "./lib/forecast.js";
 import { TABS, CARDS } from "./cards/index.js";
 
 const tabsEl  = document.getElementById("tabs");
@@ -30,7 +31,7 @@ CARDS.forEach(card => {
   const grid = document.querySelector("#view-" + card.tab + " .grid");
   if (!grid) { console.warn("Onglet inconnu pour la carte", card.id); return; }
   const el = document.createElement("article");
-  el.className = "card" + (card.wide ? " wide" : "");
+  el.className = "card" + (card.bare ? " bare" : "");
   el.id = "card-" + card.id;
   grid.appendChild(el);
   card.mount(el);
@@ -46,11 +47,14 @@ function showTab() {
 window.addEventListener("hashchange", showTab);
 showTab();
 
-/* 4. Données : on les charge une fois, puis on prévient toutes les cartes */
+/* 4. Données : station + modèle, puis on prévient toutes les cartes */
 async function refresh() {
-  let ctx;
-  try { ctx = { data: await fetchMesures(), error: null }; }
-  catch (e) { ctx = { data: [], error: e }; }
+  const [m, f] = await Promise.allSettled([fetchMesures(), fetchForecast()]);
+  const ctx = {
+    data:     m.status === "fulfilled" ? m.value : [],
+    error:    m.status === "rejected"  ? m.reason : null,
+    forecast: f.status === "fulfilled" ? f.value : null
+  };
   CARDS.forEach(c => {
     try { c.update(ctx); } catch (e) { console.error("[" + c.id + "]", e); }
   });
